@@ -39,6 +39,13 @@ final class StoragePathResolver
                 (string) $file->getId(),
                 $extension,
             ),
+            'couple-map' => sprintf(
+                'couple-maps/%s/%s/%s%s',
+                $file->getContextId(),
+                $this->mediaFolder($mediaType),
+                (string) $file->getId(),
+                $extension,
+            ),
             'platform' => sprintf(
                 'platform/%s/%s%s',
                 $file->getContextId(),
