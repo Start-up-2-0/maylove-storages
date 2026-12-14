@@ -17,10 +17,10 @@ final class ImportYoutubeAudioService
 
     /** @var list<string|null> */
     private const YOUTUBE_EXTRACTOR_STRATEGIES = [
+        null,
         'youtube:player_client=web,mweb,android',
         'youtube:player_client=tv_embedded,web',
         'youtube:player_client=android,web',
-        null,
     ];
 
     public function __construct(
@@ -30,7 +30,7 @@ final class ImportYoutubeAudioService
         private readonly AudioProbeService $audioProbeService,
         private readonly LoggerInterface $logger,
         private readonly string $storageRoot,
-        private readonly string $youtubeCookiesFile = '',
+        private readonly ?string $youtubeCookiesFile = null,
     ) {
     }
 
@@ -181,7 +181,7 @@ final class ImportYoutubeAudioService
             '-f "ba/bestaudio/best" --extract-audio --audio-format mp3 --audio-quality 2',
         ];
 
-        $cookiesFile = trim($this->youtubeCookiesFile);
+        $cookiesFile = trim($this->youtubeCookiesFile ?? '');
         if ($cookiesFile !== '' && is_readable($cookiesFile)) {
             $commandParts[] = '--cookies '.escapeshellarg($cookiesFile);
         }
@@ -217,7 +217,8 @@ final class ImportYoutubeAudioService
             || str_contains($details, 'bot')
             || str_contains($details, 'LOGIN_REQUIRED')
             || str_contains($details, 'HTTP Error 403')
-            || str_contains($details, 'Unable to extract');
+            || str_contains($details, 'Unable to extract')
+            || str_contains($details, 'new_player_ytcfg');
     }
 
     private function locateDownloadedMp3(string $tempBase): string
